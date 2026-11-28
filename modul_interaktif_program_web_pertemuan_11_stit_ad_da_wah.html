@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Modul Interaktif Pertemuan 11 | CSS & JS Fundamentals - PAI</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef7ff',
+              100: '#d9edff',
+              500: '#1565c0',
+              600: '#0d47a1',
+              700: '#0a367c',
+              gold: '#d97706'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Pengaturan No-Scroll Global pada Layar Utama untuk Pengalaman Aplikasi Native */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar minimalis hanya untuk area konten internal jika layar sangat kecil */
+    .internal-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .internal-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .internal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 10px;
+    }
+
+    /* Animasi Transisi Slide */
+    .slide-panel {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Efek Pulse Lembut pada Simbol Visual */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Styling Kode & Editor */
+    .code-area {
+      font-family: 'Fira Code', monospace;
+      tab-size: 2;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 flex flex-col h-screen w-screen">
+
+  <!-- TOP NAVIGATION BAR (Compact & Responsive) -->
+  <header class="h-14 md:h-16 px-4 md:px-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-30">
+    <!-- Identitas Kampus & Mata Kuliah -->
+    <div class="flex items-center gap-3 overflow-hidden">
+      <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-600 flex items-center justify-center text-white shadow-md shrink-0">
+        <i class="fa-solid fa-mosque text-sm md:text-base"></i>
+      </div>
+      <div class="truncate">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-600 dark:bg-brand-600/20 dark:text-blue-400">Pertemuan 11</span>
+          <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">• STIT Ad-Da'wah Rangkasbitung</span>
+        </div>
+        <h1 class="text-sm md:text-base font-bold truncate text-slate-900 dark:text-white">CSS & JavaScript Fundamentals (PAI)</h1>
+      </div>
+    </div>
+
+    <!-- Kontrol Global: Audio Toggle, Dark Mode, Progress -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Indikator Progress -->
+      <div class="hidden lg:flex items-center gap-2 mr-3 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Progres:</span>
+        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="top-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 14%"></div>
+        </div>
+        <span id="top-progress-text" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">1/7</span>
+      </div>
+
+      <!-- Tombol Sound Effect -->
+      <button id="btn-sound" onclick="toggleSound()" title="Suara Efek UI" class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition active:scale-95">
+        <i id="icon-sound" class="fa-solid fa-volume-high text-sm text-brand-500"></i>
+      </button>
+
+      <!-- Tombol Dark Mode -->
+      <button id="btn-theme" onclick="toggleTheme()" title="Ubah Tema Gelap/Terang" class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-400 transition active:scale-95">
+        <i id="icon-theme" class="fa-solid fa-moon text-sm"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE (Sidebar Navigasi + Viewport Konten Tunggal Tanpa Scroll Halaman) -->
+  <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+    
+    <!-- SIDEBAR NAVIGASI DESKTOP / TAB BAR MOBILE -->
+    <nav class="order-2 md:order-1 bg-white dark:bg-slate-900 border-t md:border-t-0 md:border-r border-slate-200 dark:border-slate-800 md:w-64 lg:w-72 shrink-0 flex md:flex-col justify-between p-1.5 md:p-4 z-20">
+      <div class="flex md:flex-col gap-1 w-full justify-around md:justify-start overflow-x-auto no-scrollbar" id="nav-menu">
+        <!-- Item Navigasi dirender via JS -->
+      </div>
+
+      <!-- Info Dosen & Alur Belajar (Desktop Only) -->
+      <div class="hidden md:block mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div class="p-3 rounded-2xl bg-gradient-to-br from-slate-100 to-blue-50 dark:from-slate-800/80 dark:to-slate-800 border border-slate-200/60 dark:border-slate-700">
+          <div class="flex items-center gap-2 text-xs font-bold text-brand-600 dark:text-blue-400 mb-1">
+            <i class="fa-solid fa-compass"></i> Alur Praktik PAI
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+            Lihat → Pahami → Praktikkan → Ubah → Kembangkan → Presentasikan
+          </p>
+        </div>
+      </div>
+    </nav>
+
+    <!-- VIEWPORT SLIDE UTAMA (100% Fit Screen) -->
+    <main class="order-1 md:order-2 flex-1 h-full overflow-hidden relative flex flex-col bg-slate-50/50 dark:bg-slate-950">
+      <!-- Container Konten Dinamis -->
+      <div id="slide-container" class="flex-1 h-full overflow-y-auto internal-scroll p-4 md:p-6 lg:p-8 flex flex-col justify-center">
+        <!-- Konten Slide Aktif Akan Dimuat Di Sini -->
+      </div>
+
+      <!-- FOOTER KONTROL SLIDE (Prev / Next & Breadcrumb) -->
+      <div class="h-12 md:h-14 px-4 md:px-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <button id="btn-prev" onclick="prevSlide()" class="px-3 md:px-4 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2 transition active:scale-95">
+          <i class="fa-solid fa-arrow-left"></i> <span>Sebelumnya</span>
+        </button>
+
+        <div class="flex items-center gap-1.5" id="slide-dots">
+          <!-- Dots indikator dirender via JS -->
+        </div>
+
+        <button id="btn-next" onclick="nextSlide()" class="px-3 md:px-4 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm flex items-center gap-2 transition active:scale-95">
+          <span id="next-btn-label">Selanjutnya</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL NOTIFIKASI INTERAKTIF (Pengganti alert() sesuai standar) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all scale-95" id="modal-box">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-brand-600 dark:text-blue-400 flex items-center justify-center text-lg">
+          <i id="modal-icon" class="fa-solid fa-circle-info"></i>
+        </div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Informasi</h3>
+      </div>
+      <p id="modal-body" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5"></p>
+      <div class="flex justify-end">
+        <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition active:scale-95">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SISTEM AUDIO WEB (WEB AUDIO API - TANPA URL EKSTERNAL)
+     * Menghasilkan efek suara proporsional untuk klik, transisi, benar, salah, & selesai
+     * =========================================================================
+     */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          // Suara ketukan lembut (soft pop)
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'nav') {
+          // Suara transisi halaman (whoosh chime)
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'success') {
+          // Nada akor mayor ceria untuk jawaban benar / sukses jalankan kode
+          const freqs = [523.25, 659.25, 783.99]; // C5, E5, G5
+          freqs.forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, now + idx * 0.06);
+            g.gain.setValueAtTime(0.07, now + idx * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.06);
+            o.stop(now + idx * 0.06 + 0.25);
+          });
+        } else if (type === 'error') {
+          // Nada rendah lembut untuk jawaban keliru
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        console.warn("Audio tidak didukung:", e);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('icon-sound');
+      if (soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high text-sm text-brand-500';
+        playSound('click');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-sm text-slate-400';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. MANAJEMEN TEMA (DARK MODE / LIGHT MODE)
+     * =========================================================================
+     */
+    function toggleTheme() {
+      playSound('click');
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('icon-theme');
+      if (htmlEl.classList.contains('dark')) {
+        htmlEl.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-sm';
+      } else {
+        htmlEl.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-sm text-amber-400';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. MODAL DIALOG KUSTOM (PENGGANTI ALERT)
+     * =========================================================================
+     */
+    function showModal(title, message, type = 'info') {
+      playSound(type === 'success' ? 'success' : 'click');
+      const modal = document.getElementById('custom-modal');
+      const box = document.getElementById('modal-box');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = message;
+      
+      const iconBg = document.getElementById('modal-icon-bg');
+      const icon = document.getElementById('modal-icon');
+      if (type === 'success') {
+        iconBg.className = 'w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg';
+        icon.className = 'fa-solid fa-circle-check';
+      } else {
+        iconBg.className = 'w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 text-brand-600 dark:text-blue-400 flex items-center justify-center text-lg';
+        icon.className = 'fa-solid fa-mosque';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => box.classList.remove('scale-95'), 10);
+    }
+
+    function closeModal() {
+      playSound('click');
+      const modal = document.getElementById('custom-modal');
+      const box = document.getElementById('modal-box');
+      box.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 150);
+    }
+
+    /**
+     * =========================================================================
+     * 4. DATA MATERI & KURIKULUM PERTEMUAN 11 (LENGKAP DENGAN NARASI & FAKTA)
+     * =========================================================================
+     */
+    const slidesData = [
+      {
+        id: 'intro',
+        shortTitle: 'Pengantar',
+        icon: 'fa-book-open-reader',
+        title: 'Narasi Pembuka & Peta Konsep',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Kolom Narasi Dosen -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-5 md:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Narasi Pembuka Dosen</span>
+                  <h2 class="text-lg md:text-xl font-extrabold text-slate-900 dark:text-white">Teknologi untuk Dakwah & Pendidikan</h2>
+                </div>
+              </div>
+              <blockquote class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2.5 border-l-4 border-brand-500 pl-4 italic">
+                <p>"Bayangkan kalian menjadi seorang guru PAI yang mengajarkan materi <strong>Aqidah Islam</strong> kepada siswa SMP/SMA. Apakah cukup hanya menampilkan tulisan panjang di layar?"</p>
+                <p>"Tentu tidak. Kita bisa mengubah halaman statis menjadi kartu materi interaktif, tombol penjelasan, hingga kuis dengan umpan balik otomatis. Ingat, kita tidak sedang berlomba menghafal kode, melainkan belajar <strong>menyelesaikan masalah pendidikan melalui teknologi</strong>."</p>
+              </blockquote>
+              
+              <!-- Fakta Rinci / Capaian -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                  <div class="text-brand-600 dark:text-blue-400 font-bold text-xs"><i class="fa-solid fa-graduation-cap mr-1"></i> Prodi PAI</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Semester VII • 100 Menit</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                  <div class="text-emerald-600 dark:text-emerald-400 font-bold text-xs"><i class="fa-solid fa-bullseye mr-1"></i> Target Utama</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Media Belajar Interaktif</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 col-span-2 sm:col-span-1">
+                  <div class="text-purple-600 dark:text-purple-400 font-bold text-xs"><i class="fa-solid fa-layer-group mr-1"></i> Stack Web</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">HTML5 + CSS3 + JS</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Visual Peta Konsep Interaktif -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-brand-600 to-slate-900 text-white p-5 md:p-6 rounded-3xl shadow-lg relative overflow-hidden">
+              <div class="absolute -right-6 -bottom-6 text-white/5 text-9xl pointer-events-none">
+                <i class="fa-solid fa-kaaba"></i>
+              </div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-blue-200 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-route"></i> Peta Konsep Belajar Coding
+              </h3>
+              <div class="space-y-2.5 relative z-10">
+                ${[
+                  { step: '1. MINDSET', desc: 'Siapa pun (termasuk mahasiswa PAI) bisa belajar coding.', icon: 'fa-brain', color: 'bg-amber-500' },
+                  { step: '2. TOOLS', desc: 'Mengenal Code Editor (VS Code) & Web Browser.', icon: 'fa-laptop-code', color: 'bg-sky-500' },
+                  { step: '3. LANGUAGE', desc: 'HTML (Struktur), CSS (Gaya), JavaScript (Logika).', icon: 'fa-code', color: 'bg-emerald-500' },
+                  { step: '4. LOGIC', desc: 'Urutan instruksi & pemecahan masalah sistematis.', icon: 'fa-gears', color: 'bg-purple-500' },
+                  { step: '5. PRODUCT', desc: 'Media pembelajaran digital PAI yang bermanfaat.', icon: 'fa-award', color: 'bg-rose-500' }
+                ].map(item => `
+                  <div onclick="playSound('click')" class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xs transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-xl ${item.color} flex items-center justify-center text-white text-xs shrink-0 shadow">
+                      <i class="fa-solid ${item.icon}"></i>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold tracking-wide">${item.step}</div>
+                      <div class="text-[11px] text-blue-100 leading-tight">${item.desc}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'fondasi',
+        shortTitle: '3 Fondasi',
+        icon: 'fa-cubes',
+        title: 'Tiga Fondasi Website (Analogi Ruang Kelas PAI)',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full">
+            <div class="text-center mb-4 md:mb-6">
+              <span class="text-xs font-bold text-brand-600 dark:text-blue-400 uppercase tracking-wider">Materi 1 • Arsitektur Web</span>
+              <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">Tiga Fondasi Utama Website</h2>
+              <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">Klik setiap kartu untuk melihat fakta teknis & analogi ruang kelas madrasah</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- HTML -->
+              <div onclick="showModal('HTML: Structure (Struktur)', 'Fakta Rinci: HTML (HyperText Markup Language) pertama kali diciptakan oleh Tim Berners-Lee tahun 1991. Tanpa HTML, browser tidak tahu mana judul, paragraf, atau tombol. Analogi: Bangunan ruang kelas, meja, kursi, dan papan tulis.', 'info')" 
+                   class="group cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-3xl border-2 border-orange-200 dark:border-orange-900/50 hover:border-orange-500 transition-all shadow-sm hover:shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-900/30 text-orange-600 flex items-center justify-center text-2xl animate-float">
+                      <i class="fa-brands fa-html5"></i>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950 text-orange-600">1. STRUCTURE</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">HTML</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                    Menyusun kerangka & konten dasar halaman web seperti judul materi, ayat/hadis, gambar, dan tombol.
+                  </p>
+                </div>
+                <div class="p-3 rounded-2xl bg-orange-50/70 dark:bg-slate-800 text-xs">
+                  <div class="font-bold text-orange-700 dark:text-orange-400 mb-0.5"><i class="fa-solid fa-building mr-1"></i> Analogi Kelas:</div>
+                  <span class="text-slate-600 dark:text-slate-300">Bangunan kelas, meja, kursi, dan papan tulis fisik.</span>
+                </div>
+              </div>
+
+              <!-- CSS -->
+              <div onclick="showModal('CSS: Presentation (Tampilan)', 'Fakta Rinci: CSS (Cascading Style Sheets) diusulkan oleh Håkon Wium Lie tahun 1994 untuk memisahkan konten dari desain visual. Mengatur warna, tipografi, Flexbox, Grid, hingga tampilan responsif HP. Analogi: Cat dinding, pencahayaan, dan tata ruang kelas.', 'info')" 
+                   class="group cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-3xl border-2 border-blue-200 dark:border-blue-900/50 hover:border-blue-500 transition-all shadow-sm hover:shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center text-2xl animate-float" style="animation-delay: 0.4s">
+                      <i class="fa-brands fa-css3-alt"></i>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-600">2. PRESENTATION</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">CSS</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                    Memperindah tampilan: warna identitas PAI, jarak antar-kartu (margin/padding), dan tata letak responsif.
+                  </p>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-slate-800 text-xs">
+                  <div class="font-bold text-blue-700 dark:text-blue-400 mb-0.5"><i class="fa-solid fa-palette mr-1"></i> Analogi Kelas:</div>
+                  <span class="text-slate-600 dark:text-slate-300">Desain interior, warna cat dinding, pencahayaan, & dekorasi.</span>
+                </div>
+              </div>
+
+              <!-- JavaScript -->
+              <div onclick="showModal('JavaScript: Behavior (Perilaku)', 'Fakta Rinci: JavaScript diciptakan oleh Brendan Eich hanya dalam 10 hari pada tahun 1995! Kini menjadi bahasa utama interaktivitas web (klik tombol, hitung skor kuis PAI, manipulasi DOM). Analogi: Sistem listrik, proyektor, & interaksi aktif guru-siswa.', 'info')" 
+                   class="group cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-3xl border-2 border-amber-200 dark:border-amber-900/50 hover:border-amber-500 transition-all shadow-sm hover:shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center text-2xl animate-float" style="animation-delay: 0.8s">
+                      <i class="fa-brands fa-js"></i>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-600">3. BEHAVIOR</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">JavaScript</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                    Memberikan nyawa & logika: tombol klik, kuis otomatis, perhitungan skor, dan pesan umpan balik siswa.
+                  </p>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/70 dark:bg-slate-800 text-xs">
+                  <div class="font-bold text-amber-700 dark:text-amber-400 mb-0.5"><i class="fa-solid fa-bolt mr-1"></i> Analogi Kelas:</div>
+                  <span class="text-slate-600 dark:text-slate-300">Perangkat interaktif, proyektor menyala, & tanya-jawab aktif.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'css-lab',
+        shortTitle: 'Lab CSS',
+        icon: 'fa-wand-magic-sparkles',
+        title: 'Penguatan CSS & Box Model Interaktif',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Penjelasan Konsep CSS -->
+            <div class="lg:col-span-6 space-y-3">
+              <div>
+                <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Materi 2 • Visual & Layout</span>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Anatomi CSS, Box Model & Responsive</h2>
+              </div>
+
+              <!-- Fakta Selector -->
+              <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+                <div class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-crosshairs text-brand-500"></i> 3 Jenis Selector Wajib:
+                </div>
+                <div class="grid grid-cols-3 gap-2 font-mono text-[11px]">
+                  <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <span class="text-pink-600 font-bold">h1 { }</span><br>
+                    <span class="font-sans text-slate-500">Tag HTML</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <span class="text-emerald-600 font-bold">.kartu { }</span><br>
+                    <span class="font-sans text-slate-500">Class (Banyak)</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <span class="text-blue-600 font-bold">#judul { }</span><br>
+                    <span class="font-sans text-slate-500">ID (Unik 1)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Narasi Analogi Buku & Kotak -->
+              <div class="bg-blue-50 dark:bg-blue-950/40 p-4 rounded-2xl border border-blue-200 dark:border-blue-900/60 text-xs">
+                <div class="font-bold text-brand-600 dark:text-blue-300 mb-1">
+                  <i class="fa-solid fa-box-open mr-1"></i> Analogi Dosen (Margin vs Padding):
+                </div>
+                <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  "Bayangkan sebuah <strong>kitab/buku</strong> dimasukkan ke dalam <strong>kotak</strong>. Jarak antara buku dengan dinding dalam kotak adalah <strong>Padding</strong>. Jarak antara kotak satu dengan kotak lainnya adalah <strong>Margin</strong>."
+                </p>
+              </div>
+
+              <!-- Flexbox & Grid Ringkas -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div class="font-bold text-purple-600 dark:text-purple-400 mb-0.5"><i class="fa-solid fa-arrows-left-right mr-1"></i> Flexbox</div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Susunan 1 dimensi fleksibel (menu navigasi & baris tombol).</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-0.5"><i class="fa-solid fa-table-cells mr-1"></i> CSS Grid & @media</div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Tata letak kolom kartu yang otomatis jadi 1 kolom di HP.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulator Interaktif Box Model & Styling -->
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-sliders mr-1"></i> Simulator CSS Kartu PAI</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono">Live Preview</span>
+              </div>
+
+              <!-- Area Preview Visual -->
+              <div class="bg-slate-100 dark:bg-slate-950 rounded-2xl p-4 mb-4 flex items-center justify-center min-h-[150px] border border-dashed border-slate-300 dark:border-slate-700 overflow-hidden">
+                <div id="css-demo-card" style="padding: 16px; border-radius: 12px; background-color: #0d47a1;" class="text-white transition-all duration-200 shadow-lg max-w-xs w-full text-center">
+                  <div class="text-xs uppercase tracking-widest opacity-80 mb-1">Materi PAI</div>
+                  <div class="font-bold text-base">Aqidah & Akhlak</div>
+                  <div class="text-[11px] opacity-90 mt-1">Ubah slider di bawah untuk melihat efek CSS!</div>
+                </div>
+              </div>
+
+              <!-- Kontrol Slider Interaktif -->
+              <div class="space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="font-semibold">Padding (Jarak Dalam):</span>
+                    <span id="val-padding" class="font-mono text-brand-600 dark:text-blue-400">16px</span>
+                  </div>
+                  <input type="range" min="8" max="36" value="16" oninput="updateCssSim('padding', this.value)" class="w-full accent-brand-600 cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="font-semibold">Border Radius (Lengkungan Sudut):</span>
+                    <span id="val-radius" class="font-mono text-brand-600 dark:text-blue-400">12px</span>
+                  </div>
+                  <input type="range" min="0" max="32" value="12" oninput="updateCssSim('radius', this.value)" class="w-full accent-brand-600 cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-semibold">Warna Tema Kartu:</span>
+                  <div class="flex gap-2">
+                    <button onclick="updateCssSim('color', '#0d47a1')" class="w-6 h-6 rounded-full bg-[#0d47a1] ring-2 ring-offset-2 ring-blue-400"></button>
+                    <button onclick="updateCssSim('color', '#047857')" class="w-6 h-6 rounded-full bg-[#047857]"></button>
+                    <button onclick="updateCssSim('color', '#b45309')" class="w-6 h-6 rounded-full bg-[#b45309]"></button>
+                    <button onclick="updateCssSim('color', '#6d28d9')" class="w-6 h-6 rounded-full bg-[#6d28d9]"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'js-intro',
+        shortTitle: 'Logika JS',
+        icon: 'fa-bolt',
+        title: 'Pengantar JavaScript, Variabel, Event & DOM',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Konsep Inti JavaScript -->
+            <div class="lg:col-span-6 space-y-3">
+              <div>
+                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Materi 3 • Interaktivitas Web</span>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Bagaimana JavaScript Bekerja?</h2>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div class="font-bold text-blue-600 dark:text-blue-400 mb-1"><i class="fa-solid fa-box mr-1"></i> 1. Variabel & Tipe Data</div>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Wadah penyimpan data:<br>
+                    • <code class="text-pink-500">String</code>: "Ahmad"<br>
+                    • <code class="text-emerald-500">Number</code>: 7 (Semester)<br>
+                    • <code class="text-amber-500">Boolean</code>: true / false
+                  </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div class="font-bold text-purple-600 dark:text-purple-400 mb-1"><i class="fa-solid fa-gears mr-1"></i> 2. Function & Event</div>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong>Function</strong> adalah paket perintah. <strong>Event</strong> (<code class="text-blue-500">onclick</code>) memicu fungsi saat tombol diklik siswa.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Penjelasan DOM -->
+              <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs">
+                <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">
+                  <i class="fa-solid fa-sitemap mr-1"></i> 3. DOM (Document Object Model)
+                </div>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  DOM adalah jembatan agar JavaScript bisa mengubah teks atau tampilan HTML secara langsung tanpa memuat ulang halaman. Contoh: <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-[11px]">document.getElementById("judul").textContent = "..."</code>
+                </p>
+              </div>
+            </div>
+
+            <!-- Demo Interaktif DOM Manipulation -->
+            <div class="lg:col-span-6 bg-slate-900 text-slate-100 p-5 rounded-3xl border border-slate-700 shadow-lg">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-amber-400"><i class="fa-brands fa-js mr-1"></i> Demo Manipulasi DOM Langsung</span>
+                <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">Klik Tombol Aksi</span>
+              </div>
+
+              <!-- Kode Snippet -->
+              <pre class="code-area text-[11px] bg-slate-950 p-3 rounded-2xl border border-slate-800 text-blue-300 overflow-x-auto mb-4">function ubahMateri(topik, dalil) {
+  document.getElementById("dom-judul").textContent = topik;
+  document.getElementById("dom-ket").textContent = dalil;
+}</pre>
+
+              <!-- Hasil Visual DOM -->
+              <div class="bg-white dark:bg-slate-800 text-slate-900 dark:text-white p-4 rounded-2xl mb-3 text-center transition-all">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Output Elemen HTML (#dom-judul)</span>
+                <h4 id="dom-judul" class="text-base font-extrabold mt-1">Belajar Pendidikan Agama Islam</h4>
+                <p id="dom-ket" class="text-xs text-slate-500 dark:text-slate-300 mt-1">Klik salah satu tombol di bawah untuk memicu Event onclick!</p>
+              </div>
+
+              <!-- Tombol Trigger Event -->
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="triggerDomDemo('Aqidah Islam', 'Iman kepada Allah, Malaikat, Kitab, Rasul, Hari Akhir, & Qadha Qadar.')" class="py-2 px-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition active:scale-95">
+                  Aqidah
+                </button>
+                <button onclick="triggerDomDemo('Akhlak Terpuji', 'Meneladani sifat Shiddiq, Amanah, Tabligh, dan Fathanah Rasulullah SAW.')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95">
+                  Akhlak
+                </button>
+                <button onclick="triggerDomDemo('Fikih Ibadah', 'Tata cara bersuci (Thaharah), Shalat, Zakat, Puasa, dan Haji sesuai sunnah.')" class="py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition active:scale-95">
+                  Fikih
+                </button>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'proyek-mini',
+        shortTitle: 'Praktik PAI',
+        icon: 'fa-code',
+        title: 'Praktik Terpadu: Media Pembelajaran PAI Interaktif',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Struktur Kode 3 File -->
+            <div class="lg:col-span-5 bg-slate-900 text-slate-200 p-4 rounded-3xl border border-slate-800 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-folder-open mr-1"></i> proyek-pai-interaktif/</span>
+                  <div class="flex gap-1">
+                    <button onclick="switchCodeTab('html')" id="tab-html" class="px-2 py-0.5 rounded text-[10px] font-mono bg-brand-600 text-white">index.html</button>
+                    <button onclick="switchCodeTab('css')" id="tab-css" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">style.css</button>
+                    <button onclick="switchCodeTab('js')" id="tab-js" class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400">script.js</button>
+                  </div>
+                </div>
+                <pre id="project-code-view" class="code-area text-[11px] leading-relaxed bg-slate-950 p-3 rounded-2xl border border-slate-800 text-slate-300 h-52 overflow-y-auto internal-scroll"></pre>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
+                <span><i class="fa-solid fa-circle-info text-blue-400 mr-1"></i> Klik tab file untuk melihat kodenya</span>
+                <button onclick="copyProjectCode()" class="text-blue-400 hover:underline font-semibold"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+              </div>
+            </div>
+
+            <!-- Hasil Live App Media Pembelajaran PAI -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col shadow-sm">
+              <div class="bg-brand-600 text-white p-4 text-center">
+                <h3 class="font-extrabold text-base md:text-lg">Belajar Pendidikan Agama Islam</h3>
+                <p class="text-xs text-blue-100">Simulasi Hasil Proyek Mahasiswa Pertemuan ke-11</p>
+              </div>
+
+              <div class="p-4 flex-1 flex flex-col justify-between">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <!-- Kartu 1 -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                      <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-brand-600 dark:text-blue-400 flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-star-and-crescent"></i>
+                      </div>
+                      <h4 class="font-bold text-sm text-brand-600 dark:text-blue-400">Aqidah Islam</h4>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Mengenal dasar keimanan & rukun iman dalam Islam.</p>
+                    </div>
+                    <button onclick="pelajariDemo('Aqidah Islam', 'Aqidah adalah pondasi keyakinan seorang muslim yang kokoh tanpa keraguan.')" class="mt-3 w-full py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition active:scale-95">
+                      Pelajari
+                    </button>
+                  </div>
+
+                  <!-- Kartu 2 -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                      <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                      </div>
+                      <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Akhlak Islam</h4>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Memahami perilaku terpuji (Akhlakul Karimah) sehari-hari.</p>
+                    </div>
+                    <button onclick="pelajariDemo('Akhlak Islam', 'Rasulullah SAW diutus untuk menyempurnakan akhlak mulia bagi seluruh alam.')" class="mt-3 w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95">
+                      Pelajari
+                    </button>
+                  </div>
+
+                  <!-- Kartu 3 -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                      <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                      </div>
+                      <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400">Fikih Islam</h4>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Mempelajari dasar hukum syariat dan tata cara ibadah.</p>
+                    </div>
+                    <button onclick="pelajariDemo('Fikih Islam', 'Fikih membimbing umat agar setiap ibadah sah sesuai tuntunan Al-Qur’an & Sunnah.')" class="mt-3 w-full py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition active:scale-95">
+                      Pelajari
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Output Pesan JS -->
+                <div id="proyek-pesan-box" class="mt-3 p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-center">
+                  <p id="proyek-pesan" class="text-xs font-bold text-brand-600 dark:text-blue-400">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> Klik tombol "Pelajari" di atas untuk melihat respons JavaScript!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'tantangan',
+        shortTitle: 'Tantangan',
+        icon: 'fa-trophy',
+        title: 'Tantangan Mandiri, Etika AI & Rubrik Penilaian',
+        render: () => `
+          <div class="slide-panel max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <!-- Tantangan Mandiri Mahasiswa -->
+            <div class="md:col-span-7 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Praktik Mandiri & Etika AI</span>
+                <h2 class="text-lg md:text-xl font-extrabold text-slate-900 dark:text-white mb-3">Tantangan Pengembangan Produk PAI</h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mb-4">
+                  <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800 border border-blue-100 dark:border-slate-700">
+                    <div class="font-bold text-brand-600 dark:text-blue-400 mb-1">1. Tantangan CSS</div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                      <li>Ubah warna utama</li>
+                      <li>Modifikasi efek hover</li>
+                      <li>Atur jarak antar-kartu</li>
+                    </ul>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-amber-50 dark:bg-slate-800 border border-amber-100 dark:border-slate-700">
+                    <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">2. Tantangan JS</div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                      <li>Ubah pesan tombol</li>
+                      <li>Tambah 1 kartu materi</li>
+                      <li>Buat fungsi baru</li>
+                    </ul>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-slate-800 border border-emerald-100 dark:border-slate-700">
+                    <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">3. Tema Kreatif PAI</div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                      <li>Rukun Iman & Islam</li>
+                      <li>Sejarah Kebudayaan Islam</li>
+                      <li>Akhlak Terpuji / Fikih</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Aturan Penggunaan AI -->
+              <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-xs">
+                <div class="font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-robot text-brand-500"></i> Ketentuan Penggunaan AI Sebagai Asisten Belajar:
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Gunakan AI untuk bertanya konsep (misal: <em>"Jelaskan perbedaan margin dan padding"</em>), <strong>bukan sekadar menyalin kode mentah</strong>. Mahasiswa wajib menguji, memahami setiap baris, dan mempresentasikan hasilnya.
+                </p>
+              </div>
+            </div>
+
+            <!-- Rubrik Evaluasi & Penilaian -->
+            <div class="md:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+                  <i class="fa-solid fa-chart-pie text-emerald-500"></i> Bobot Penilaian Praktik
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Indikator keberhasilan proyek media pembelajaran PAI:</p>
+                
+                <div class="space-y-2.5 text-xs">
+                  ${[
+                    { label: 'Penguasaan CSS (Tampilan)', pct: 25, color: 'bg-blue-600' },
+                    { label: 'Desain & Responsivitas Layar', pct: 20, color: 'bg-emerald-500' },
+                    { label: 'Fungsi Interaksi JavaScript', pct: 20, color: 'bg-amber-500' },
+                    { label: 'Pemahaman & Presentasi Kode', pct: 20, color: 'bg-purple-500' },
+                    { label: 'Struktur Semantik HTML', pct: 15, color: 'bg-orange-500' }
+                  ].map(r => `
+                    <div>
+                      <div class="flex justify-between font-semibold mb-1">
+                        <span>${r.label}</span>
+                        <span>${r.pct}%</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full ${r.color} rounded-full" style="width: ${r.pct * 3.5}%"></div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] italic text-slate-600 dark:text-slate-400">
+                "Dalam perspektif pendidikan Islam, ilmu tidak cukup hanya diketahui, tetapi perlu dipahami, diamalkan, dan memberi manfaat."
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'quiz',
+        shortTitle: 'Kuis Evaluasi',
+        icon: 'fa-clipboard-question',
+        title: 'Kuis Interaktif Pertemuan Ke-11',
+        render: () => renderQuizSlide()
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 5. DATA & LOGIKA KUIS INTERAKTIF
+     * =========================================================================
+     */
+    const quizQuestions = [
+      {
+        q: "Dalam analogi ruang kelas madrasah, fungsi CSS pada pengembangan website media pembelajaran PAI ibarat...",
+        options: [
+          "Bangunan kelas, meja, kursi, dan papan tulis fisik",
+          "Desain interior, warna cat dinding, pencahayaan, dan penataan ruangan",
+          "Sistem listrik dan proyektor yang merespons klik guru",
+          "Kurikulum dan silabus mata pelajaran PAI"
+        ],
+        answer: 1,
+        explanation: "Tepat! HTML adalah struktur bangunan kelas, CSS adalah desain interior/tampilan, dan JavaScript adalah sistem interaktifnya."
+      },
+      {
+        q: "Jika Anda membuat sebuah buku dimasukkan ke dalam kotak, jarak antara buku dengan dinding bagian dalam kotak disebut...",
+        options: [
+          "Margin",
+          "Border-radius",
+          "Padding",
+          "Selector"
+        ],
+        answer: 2,
+        explanation: "Benar! Padding adalah ruang jarak di dalam elemen (antara isi/buku dan batas kotak), sedangkan Margin adalah jarak di luar elemen."
+      },
+      {
+        q: "Manakah penulisan selector CSS yang tepat untuk mengatur gaya pada elemen HTML yang memiliki atribut class='kartu'?",
+        options: [
+          "#kartu { background: white; }",
+          "kartu { background: white; }",
+          ".kartu { background: white; }",
+          "*kartu { background: white; }"
+        ],
+        answer: 2,
+        explanation: "Tanda titik (.) digunakan untuk memilih elemen berdasarkan nama class, sedangkan tanda pagar (#) digunakan untuk ID."
+      },
+      {
+        q: "Perintah JavaScript manakah yang berfungsi untuk mencari elemen HTML berdasarkan ID dan mengubah isi teksnya?",
+        options: [
+          "document.getElementById('judul').textContent = 'Materi Baru';",
+          "console.log('judul').innerHTML = 'Materi Baru';",
+          "window.style('judul').color = 'blue';",
+          "alert.getElementById('judul') = 'Materi Baru';"
+        ],
+        answer: 0,
+        explanation: "Sempurna! Melalui DOM (Document Object Model), document.getElementById() menangkap elemen dan textContent mengubah teksnya."
+      },
+      {
+        q: "Mengapa aturan @media (max-width: 600px) sangat penting saat merancang media pembelajaran PAI?",
+        options: [
+          "Agar kode JavaScript berjalan lebih cepat di server",
+          "Agar tampilan kartu otomatis menyesuaikan layar smartphone siswa",
+          "Untuk mengamankan database nilai kuis siswa",
+          "Untuk mengubah bahasa HTML menjadi bahasa Arab secara otomatis"
+        ],
+        answer: 1,
+        explanation: "Betul! Mayoritas siswa mengakses media belajar lewat smartphone, sehingga Responsive Design (@media) wajib diterapkan."
+      }
+    ];
+
+    let quizState = {
+      currentIdx: 0,
+      score: 0,
+      selectedOption: null,
+      answered: false,
+      finished: false
+    };
+
+    function renderQuizSlide() {
+      if (quizState.finished) {
+        const finalPct = Math.round((quizState.score / quizQuestions.length) * 100);
+        let predikat = finalPct >= 80 ? "Mumtaz (Sangat Baik)!" : finalPct >= 60 ? "Jayyid (Baik)!" : "Perlu Muroja'ah Materi";
+        return `
+          <div class="slide-panel max-w-xl mx-auto w-full bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 text-center shadow-lg">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mb-4 animate-float">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-blue-400">Hasil Evaluasi Pertemuan 11</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${predikat}</h2>
+            <div class="my-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 flex justify-around items-center">
+              <div>
+                <div class="text-xs text-slate-500">Jawaban Benar</div>
+                <div class="text-2xl font-black text-emerald-600">${quizState.score} / ${quizQuestions.length}</div>
+              </div>
+              <div class="h-10 w-px bg-slate-200 dark:bg-slate-700"></div>
+              <div>
+                <div class="text-xs text-slate-500">Skor Akhir</div>
+                <div class="text-2xl font-black text-brand-600 dark:text-blue-400">${finalPct}</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
+              Alhamdulillah! Kamu telah menyelesaikan modul & kuis CSS & JavaScript Fundamentals. Silakan lanjutkan praktik mandiri membuat proyek PAI!
+            </p>
+            <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition active:scale-95">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi Kuis
+            </button>
+          </div>
+        `;
+      }
+
+      const qData = quizQuestions[quizState.currentIdx];
+      return `
+        <div class="slide-panel max-w-3xl mx-auto w-full bg-white dark:bg-slate-900 p-5 md:p-7 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-blue-400">
+              Soal ${quizState.currentIdx + 1} dari ${quizQuestions.length}
+            </span>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              Skor Sementara: ${quizState.score * 20}
+            </span>
+          </div>
+
+          <h3 class="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-snug mb-4">
+            ${qData.q}
+          </h3>
+
+          <div class="space-y-2.5 mb-4">
+            ${qData.options.map((opt, i) => {
+              let btnStyle = "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-brand-500";
+              let badge = `<span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>`;
+
+              if (quizState.answered) {
+                if (i === qData.answer) {
+                  btnStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200";
+                  badge = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                } else if (i === quizState.selectedOption) {
+                  btnStyle = "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200";
+                  badge = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                } else {
+                  btnStyle = "opacity-50 bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800";
+                }
+              }
+
+              return `
+                <button onclick="selectQuizOption(${i})" ${quizState.answered ? 'disabled' : ''} 
+                  class="w-full text-left p-3 md:p-3.5 rounded-2xl border-2 transition flex items-center gap-3 text-xs md:text-sm font-medium ${btnStyle}">
+                  ${badge}
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${quizState.answered ? `
+            <div class="p-3.5 rounded-2xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="font-bold text-brand-600 dark:text-blue-400 block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i> Pembahasan:</span>
+                ${qData.explanation}
+              </div>
+              <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shrink-0 transition active:scale-95">
+                ${quizState.currentIdx < quizQuestions.length - 1 ? 'Soal Berikutnya' : 'Lihat Hasil'} <i class="fa-solid fa-arrow-right ml-1"></i>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectQuizOption(index) {
+      if (quizState.answered) return;
+      quizState.selectedOption = index;
+      quizState.answered = true;
+      const isCorrect = index === quizQuestions[quizState.currentIdx].answer;
+      if (isCorrect) {
+        quizState.score++;
+        playSound('success');
+      } else {
+        playSound('error');
+      }
+      renderCurrentSlide();
+    }
+
+    function nextQuizQuestion() {
+      playSound('click');
+      if (quizState.currentIdx < quizQuestions.length - 1) {
+        quizState.currentIdx++;
+        quizState.selectedOption = null;
+        quizState.answered = false;
+      } else {
+        quizState.finished = true;
+        playSound('success');
+      }
+      renderCurrentSlide();
+    }
+
+    function resetQuiz() {
+      playSound('click');
+      quizState = { currentIdx: 0, score: 0, selectedOption: null, answered: false, finished: false };
+      renderCurrentSlide();
+    }
+
+    /**
+     * =========================================================================
+     * 6. FUNGSI INTERAKTIF SIMULATOR (CSS, DOM, & KODE PROYEK)
+     * =========================================================================
+     */
+    function updateCssSim(prop, val) {
+      const card = document.getElementById('css-demo-card');
+      if (!card) return;
+      if (prop === 'padding') {
+        card.style.padding = val + 'px';
+        document.getElementById('val-padding').textContent = val + 'px';
+      } else if (prop === 'radius') {
+        card.style.borderRadius = val + 'px';
+        document.getElementById('val-radius').textContent = val + 'px';
+      } else if (prop === 'color') {
+        playSound('click');
+        card.style.backgroundColor = val;
+      }
+    }
+
+    function triggerDomDemo(judul, ket) {
+      playSound('success');
+      const elJudul = document.getElementById('dom-judul');
+      const elKet = document.getElementById('dom-ket');
+      if (elJudul && elKet) {
+        elJudul.textContent = judul;
+        elKet.textContent = ket;
+      }
+    }
+
+    function pelajariDemo(materi, ringkasan) {
+      playSound('success');
+      const el = document.getElementById('proyek-pesan');
+      if (el) {
+        el.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Anda memilih materi: ${materi}</span> — <span class="font-normal text-slate-700 dark:text-slate-200">${ringkasan}</span>`;
+      }
+    }
+
+    const projectCodes = {
+      html: `<section class="container">\n  <div class="kartu">\n    <h2>Aqidah Islam</h2>\n    <p>Mengenal dasar keimanan.</p>\n    <button onclick="pelajari('Aqidah Islam')">\n      Pelajari\n    </button>\n  </div>\n</section>\n<p id="pesan"></p>`,
+      css: `.container {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 20px;\n}\n.kartu {\n  background: white;\n  padding: 25px;\n  border-radius: 12px;\n}\n@media (max-width: 600px) {\n  .container { grid-template-columns: 1fr; }\n}`,
+      js: `function pelajari(materi) {\n  document.getElementById("pesan").textContent =\n    "Anda memilih materi: " + materi;\n}`
+    };
+    let activeCodeTab = 'html';
+
+    function switchCodeTab(tab) {
+      playSound('click');
+      activeCodeTab = tab;
+      ['html', 'css', 'js'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (btn) {
+          btn.className = t === tab 
+            ? 'px-2 py-0.5 rounded text-[10px] font-mono bg-brand-600 text-white'
+            : 'px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-400';
+        }
+      });
+      const view = document.getElementById('project-code-view');
+      if (view) view.textContent = projectCodes[tab];
+    }
+
+    function copyProjectCode() {
+      playSound('click');
+      const text = projectCodes[activeCodeTab];
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showModal('Kode Disalin', `Kode ${activeCodeTab.toUpperCase()} berhasil disalin ke clipboard! Silakan tempel di editor kodemu.`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * 7. NAVIGASI SLIDE & RENDER ENGINE
+     * =========================================================================
+     */
+    let currentSlideIndex = 0;
+
+    function renderNavigation() {
+      const navMenu = document.getElementById('nav-menu');
+      const dotsContainer = document.getElementById('slide-dots');
+      
+      navMenu.innerHTML = slidesData.map((s, idx) => {
+        const active = idx === currentSlideIndex;
+        return `
+          <button onclick="goToSlide(${idx})" 
+            class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-2.5 py-1.5 md:px-3.5 md:py-2.5 rounded-xl text-left transition shrink-0
+            ${active 
+              ? 'bg-brand-600 text-white shadow-sm font-bold' 
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'}">
+            <i class="fa-solid ${s.icon} text-xs md:text-sm w-4 text-center"></i>
+            <span class="text-[10px] md:text-xs truncate">${s.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+
+      dotsContainer.innerHTML = slidesData.map((_, idx) => `
+        <button onclick="goToSlide(${idx})" class="h-2 rounded-full transition-all ${idx === currentSlideIndex ? 'w-6 bg-brand-600' : 'w-2 bg-slate-300 dark:bg-slate-700'}"></button>
+      `).join('');
+
+      // Update Progress Bar
+      const pct = Math.round(((currentSlideIndex + 1) / slidesData.length) * 100);
+      document.getElementById('top-progress-bar').style.width = pct + '%';
+      document.getElementById('top-progress-text').textContent = `${currentSlideIndex + 1}/${slidesData.length}`;
+
+      // Update Prev/Next Buttons
+      document.getElementById('btn-prev').disabled = currentSlideIndex === 0;
+      const nextBtn = document.getElementById('btn-next');
+      const nextLabel = document.getElementById('next-btn-label');
+      if (currentSlideIndex === slidesData.length - 1) {
+        nextLabel.textContent = 'Selesai';
+      } else {
+        nextLabel.textContent = 'Selanjutnya';
+      }
+    }
+
+    function renderCurrentSlide() {
+      const container = document.getElementById('slide-container');
+      container.innerHTML = slidesData[currentSlideIndex].render();
+      if (slidesData[currentSlideIndex].id === 'proyek-mini') {
+        switchCodeTab(activeCodeTab);
+      }
+      renderNavigation();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slidesData.length) return;
+      playSound('nav');
+      currentSlideIndex = index;
+      renderCurrentSlide();
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < slidesData.length - 1) {
+        goToSlide(currentSlideIndex + 1);
+      } else {
+        showModal('Alhamdulillah, Materi Selesai!', 'Anda telah menuntaskan seluruh rangkaian Modul Pertemuan 11 (CSS & JavaScript Fundamentals). Pastikan Anda mencoba tantangan mandiri dan kuis evaluasi!', 'success');
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        goToSlide(currentSlideIndex - 1);
+      }
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      renderCurrentSlide();
+    };
+  </script>
+</body>
+</html>
